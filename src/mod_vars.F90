@@ -210,6 +210,7 @@ MODULE mod_grid
 
   ! Vertical grid
   REAL(DP), ALLOCATABLE, DIMENSION(:,:,:,:)   :: dzt, dzu, dzv, dzdt
+  REAL(DP), ALLOCATABLE, DIMENSION(:,:,:,:)   :: zint   ! internal interface depths [m,<=0], dims (imt,jmt,0:km,2)
   REAL(DP), ALLOCATABLE, DIMENSION(:,:)       :: zstou, zstov
   REAL(DP), ALLOCATABLE, DIMENSION(:,:,:)     :: zstot
   REAL(DP), ALLOCATABLE, DIMENSION(:,:)       :: depth

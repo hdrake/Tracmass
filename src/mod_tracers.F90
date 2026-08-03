@@ -133,9 +133,9 @@ MODULE mod_tracers
 
         REAL(DP) :: x1, y1, z1  ! future position (referenced to the box)
 
-        REAL(DP)    :: tu, tm
+        REAL(DP)    :: tu, tm, fr
         INTEGER     :: kbtracer, katracer
-        INTEGER     :: itrac
+        INTEGER     :: itrac, m
 
         DO itrac = 1, numtracers
 
@@ -144,8 +144,16 @@ MODULE mod_tracers
           IF (tracers(itrac)%dimension == '2D') kbtracer = 1
           IF (tracers(itrac)%dimension == '2D') katracer = 1
 
+          ! Continuous physical depth: linear interpolation of the interface depths zint
+          ! at the particle's CONTINUOUS fractional level z1 (interfaces m=floor(z1) and
+          ! m+1), then time-interpolated below. Resolves sub-layer position (no staircase).
+          IF (tracers(itrac)%action == 'interface_mid') THEN
+              m  = MAX(0, MIN(km-1, INT(z1)))
+              fr = MAX(0.d0, MIN(1.d0, z1 - DBLE(m)))
+              tu = (1.d0-fr)*zint(ib,jb,m,nsm) + fr*zint(ib,jb,m+1,nsm)
+              tm = (1.d0-fr)*zint(ib,jb,m,nsp) + fr*zint(ib,jb,m+1,nsp)
           ! The trajectory is within the grid cell
-          IF (x1/=DBLE(ib) .AND. y1/=DBLE(jb) .AND. z1/=DBLE(kb)) THEN
+          ELSE IF (x1/=DBLE(ib) .AND. y1/=DBLE(jb) .AND. z1/=DBLE(kb)) THEN
               tu = tracers(itrac)%data(ib,jb,kbtracer,nsm)
               tm = tracers(itrac)%data(ib,jb,kbtracer,nsp)
           ! The trajectory crosses a wall
